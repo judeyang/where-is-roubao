@@ -1,5 +1,5 @@
 /* ====================================================================
- * 小马快跑 · 半对实验室
+ * 肉包在哪里 · 半对实验室
  * --------------------------------------------------------------------
  * 规则：
  *  1. 每种颜色区域恰有一匹小马
@@ -46,17 +46,17 @@
   const TUTORIAL_KEY = 'pony-run-tutorial-v1';
   const TUTORIAL_ID = 'v13-tutorial-n5';
   const TUTORIAL_PLAN = [
-    { id: 'place1', html: '<b class="tut-em">连点两下</b> 把小马放到格子里', highlight: [2], hand: 2,
+    { id: 'place1', html: '<b class="tut-em">连点两下</b> 把肉包放到格子里', highlight: [2], hand: 2,
       allow: { double: [2] } },
-    { id: 'rule', html: '一种<b class="tut-em">颜色</b>只准放<b class="tut-em">一</b>匹小马', button: '明白了' },
-    { id: 'exclude', html: '小马<b class="tut-em">四周</b>不能有另一匹小马', sub: '点击这些空格以排除他们',
+    { id: 'rule', html: '一种<b class="tut-em">颜色</b>只准放<b class="tut-em">一</b>只肉包', button: '明白了' },
+    { id: 'exclude', html: '肉包<b class="tut-em">四周</b>不能有另一只肉包', sub: '点击这些空格以排除他们',
       highlight: [1, 3, 6, 7, 8], allow: { singleExclude: [1, 3, 6, 7, 8] } },
-    { id: 'exclude-line', html: '每行每列也各只有<b class="tut-em">一</b>匹小马',
+    { id: 'exclude-line', html: '每行每列也各只有<b class="tut-em">一</b>只肉包',
       sub: '把这一行、这一列剩下的格子也排除掉',
       highlight: [0, 4, 12, 17, 22], allow: { singleExclude: [0, 4, 12, 17, 22] } },
-    { id: 'place2', html: '只剩最后的<b class="tut-em">珊瑚红</b>格子了，连点两下放小马吧', highlight: [9], hand: 9,
+    { id: 'place2', html: '只剩最后的<b class="tut-em">珊瑚红</b>格子了，连点两下放肉包吧', highlight: [9], hand: 9,
       allow: { double: [9] } },
-    { id: 'free', html: '剩下的小马藏哪了，你找到了吗？', sub: '现在可以自由操作，如需帮助可点击提示', hintBtn: true, free: true },
+    { id: 'free', html: '剩下的肉包藏哪了，你找到了吗？', sub: '现在可以自由操作，如需帮助可点击提示', hintBtn: true, free: true },
   ];
 
   function puzzleFingerprint(puzzle) {
@@ -507,118 +507,6 @@
         setTimeout(() => this.toast(notices.join(''), 3800), 600);
       }
 
-      // #demo 模式：等棋盘渲染后自动演示（用于截图回归）；分步引导进行时不演示
-      if (location.hash.includes('demo') && !(this.tut && this.tut.active)) {
-        this.runDemo();
-      }
-
-      // #answer 模式：开局就显示全部小马（用于截图回归 "显示解" 修复）
-      if (location.hash.includes('answer')) {
-        setTimeout(() => {
-          this.showingAnswer = true;
-          this.render();
-        }, 100);
-      }
-
-      // #hint 模式：自动标记候选后触发查看提示（用于截图回归 "提示" 修复）
-      if (location.hash.includes('hint')) {
-        setTimeout(() => {
-          const horseSet = new Set(this.horses.map((c, r) => r * this.size + c));
-          // 标记几个候选：故意在某行/某列/某区域都留一个未排除的格子，制造"唯一候选"场景
-          // 简单做法：标记大部分格子（除了小马），保留几行/列的多数格子让 findHint 触发
-          for (let i = 0; i < this.size * this.size; i++) {
-            if (horseSet.has(i)) continue;
-            if (Math.random() < 0.5) this.candidates.add(i);
-          }
-          this.render();
-          setTimeout(() => this.showHint(), 200);
-        }, 100);
-      }
-      // #sticky 模式：模拟"长按→松手→悬停滑过"的连续标记流程（回归测试用）
-      if (location.hash.includes('stickytest')) {
-        setTimeout(() => {
-          const board = this.boardEl;
-          const center = (idx) => {
-            const r = board.children[idx].getBoundingClientRect();
-            return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-          };
-          const fire = (type, p) => board.dispatchEvent(new PointerEvent(type, {
-            bubbles: true, cancelable: true, pointerId: 1, button: 0,
-            clientX: p.x, clientY: p.y
-          }));
-          const n = this.size;
-          const path = [n + 0, n + 1, n + 2, n + 1]; // 第2行：0列→1列→2列→1列
-          const p0 = center(path[0]);
-          fire('pointerdown', p0);                    // 按下不动
-          setTimeout(() => {
-            fire('pointerup', p0);                    // 400ms 后松手 → 应进入连续标记模式
-            setTimeout(() => {
-              for (const idx of path.slice(1)) fire('pointermove', center(idx)); // 悬停滑过
-              this.render();
-            }, 120);
-          }, 400);
-        }, 300);
-      }
-
-      // #clicktest 模式：真实事件序列回归 单击切换 / 双击翻开 / 双击翻错
-      if (location.hash.includes('clicktest')) {
-        setTimeout(() => {
-          const board = this.boardEl;
-          const center = (idx) => {
-            const r = board.children[idx].getBoundingClientRect();
-            return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-          };
-          const fire = (type, p) => board.dispatchEvent(new PointerEvent(type, {
-            bubbles: true, cancelable: true, pointerId: 1, button: 0,
-            clientX: p.x, clientY: p.y
-          }));
-          const click = (idx) => { const p = center(idx); fire('pointerdown', p); fire('pointerup', p); };
-          const n = this.size;
-          const horseA = 0 * n + this.horses[0];          // 第1行的小马
-          const horseB = 1 * n + this.horses[1];          // 第2行的小马
-          const notHorse = [];
-          for (let i = 0; i < n * n && notHorse.length < 3; i++) {
-            const isHorse = this.horses.some((c, r) => r * n + c === i);
-            if (!isHorse) notHorse.push(i);
-          }
-          const [A, , C] = notHorse;                       // A: 单击两次应互相抵消；C: 双击翻错
-          // 1) 单击 A → 标记
-          click(A);
-          setTimeout(() => click(A), 900);                 // 2) 再单击 A → 取消标记
-          setTimeout(() => { click(horseA); click(horseA); }, 1500); // 3) 双击小马 → 翻开
-          setTimeout(() => { click(C); click(C); }, 2300); // 4) 双击非马 → 翻错扣星
-        }, 300);
-      }
-    },
-
-    // ---- 自动化演示：标记候选、翻开小马、翻开错误 ----
-    runDemo() {
-      setTimeout(() => {
-        // 1) 标记 3 个候选（不包括小马位置）
-        const horseSet = new Set(this.horses.map((c, r) => r * this.size + c));
-        const sample = [];
-        for (let i = 0; i < this.size * this.size && sample.length < 3; i++) {
-          if (!horseSet.has(i)) sample.push(i);
-        }
-        sample.forEach(idx => this.candidates.add(idx));
-
-        // 2) 翻开第一匹小马（成功）
-        const firstHorseIdx = this.horses[0] * this.size + this.horses[0]; // 注意这里是 c 不是 r
-        // 修正：horses[r]=c，idx = r*size + c
-        const realIdx = 0 * this.size + this.horses[0];
-        this.revealed.add(realIdx);
-
-        // 3) 翻开一个错误位置（扣星 + 变红）
-        for (let i = 0; i < this.size * this.size; i++) {
-          if (!horseSet.has(i) && !sample.includes(i)) {
-            this.missed.add(i);
-            this.stars = 1;
-            break;
-          }
-        }
-
-        this.render();
-      }, 200);
     },
 
     // ---- 绑定 UI 事件 ----
@@ -636,19 +524,20 @@
       this.btnClear.addEventListener('click', () => this.clearMarks());
       this.btnHint.addEventListener('click',  () => this.showHint());
       this.btnAuto.addEventListener('click', () => this.toast(
-        '玩法说明\n· 单击格子：打 / 取消候选标记\n· 双击格子：翻开（是小马得分，翻错扣星）\n· 按住滑动：连续批量打标，再点一下结束',
+        '玩法说明\n· 单击格子：打 / 取消候选标记\n· 双击格子：翻开（是肉包得分，翻错扣星）\n· 按住滑动：连续批量打标，再点一下结束',
         6000
       ));
 
       // 底纹开关：状态持久化，关闭时棋盘只显示纯色块
       this.btnPattern = document.getElementById('btn-pattern');
       this.patternLabel = document.getElementById('pattern-label');
-      const savedPattern = localStorage.getItem('skymate-patterns');
+      // 旧键 skymate-patterns 只做一次性迁移：新键没有值时读旧键，之后只写新键
+      const savedPattern = localStorage.getItem('pony-run-patterns') ?? localStorage.getItem('skymate-patterns');
       this.applyPatternState(savedPattern !== 'off');
       this.btnPattern.addEventListener('click', () => {
         const next = document.body.classList.contains('patterns-off'); // 当前关 → 点击后开
         this.applyPatternState(next);
-        localStorage.setItem('skymate-patterns', next ? 'on' : 'off');
+        localStorage.setItem('pony-run-patterns', next ? 'on' : 'off');
       });
 
       // 玩家档案：切换/创建/关闭
@@ -756,21 +645,21 @@
       this.maybeStartTutorial(!options.resume);
 
       // 开局引导：根据固定题目的真实画像给出简短提示
-      // #hint 测试模式下跳过，避免覆盖推理提示的 toast；分步引导进行时不重复弹
-      if (!location.hash.includes('hint') && !(this.tut && this.tut.active)) {
+      // 分步引导进行时不重复弹
+      if (!(this.tut && this.tut.active)) {
         const counts = new Array(this.size).fill(0);
         this.regions.forEach(r => counts[r]++);
         const singles = counts.filter(c => c === 1).length;
         const tip = singles === 0
           ? '💡 这关没有送出的单格答案，先观察区域和行列之间的限制'
           : singles === 1
-            ? '💡 有 1 种颜色区域只有一格——那里必定藏着小马，从它开始推理'
-            : `💡 有 ${singles} 种颜色区域只有一格——那里必定藏着小马，从它们开始推理`;
+            ? '💡 有 1 种颜色区域只有一格——那里必定藏着肉包，从它开始推理'
+            : `💡 有 ${singles} 种颜色区域只有一格——那里必定藏着肉包，从它们开始推理`;
         setTimeout(() => { this.toast(tip, 4200); }, 500);
       }
       // 第 2 关轻量划动手势提示（一次性）
       if (this.level === 2 && this.status === 'playing' && !this.wasSwipeTipShown()) {
-        setTimeout(() => { this.toast('小马四周不能有小马：按住并划动格子，可以批量排除', 4200); }, 900);
+        setTimeout(() => { this.toast('肉包四周不能有肉包：按住并划动格子，可以批量排除', 4200); }, 900);
         try { localStorage.setItem('pony-run-swipe-tip-v1', 'shown'); } catch (e) { /* 忽略 */ }
       }
       this.saveProgress();
@@ -881,7 +770,7 @@
       if (!step) { this.finishTutorial(); return; }
       const bubble = top.querySelector('.tut-bubble');
       top.querySelector('.tut-text').innerHTML = step.free
-        ? `剩下的 <b class="tut-em">${this.size - this.revealed.size}</b> 匹小马藏哪了，你找到了吗？` : step.html;
+        ? `剩下的 <b class="tut-em">${this.size - this.revealed.size}</b> 只肉包藏哪了，你找到了吗？` : step.html;
       bubble.style.display = 'block';
       const ok = top.querySelector('.tut-ok');
       ok.style.display = step.button ? 'inline-block' : 'none';
@@ -1162,7 +1051,7 @@
     toggleAnswer() {
       this.showingAnswer = !this.showingAnswer;
       this.render();
-      this.toast(this.showingAnswer ? '已显示全部小马' : '已隐藏答案');
+      this.toast(this.showingAnswer ? '已显示全部肉包' : '已隐藏答案');
     },
 
     // ---- 模态框 ----
@@ -1172,7 +1061,7 @@
       if (kind === 'hint-limit') {
         this.modalEmoji.textContent = '🔍';
         this.modalTitle.textContent = '本次提示已用完';
-        this.modalDesc.textContent = '可以继续推理。重玩会清除本次标记和已放的小马，并恢复时间与提示次数。';
+        this.modalDesc.textContent = '可以继续推理。重玩会清除本次标记和已放的肉包，并恢复时间与提示次数。';
         this.modalPrimary.textContent = '重玩本关';
         this.modalSecondary.textContent = '继续推理';
       } else if (kind === 'win') {
@@ -1187,7 +1076,7 @@
       } else {
         this.modalEmoji.textContent = '💔';
         this.modalTitle.textContent = '失败';
-        this.modalDesc.textContent  = '小马藏得太深，再试一次吧';
+        this.modalDesc.textContent  = '肉包藏得太深，再试一次吧';
         this.modalPrimary.textContent   = '重玩本关';
         this.modalSecondary.textContent = '返回第 1 关';
       }

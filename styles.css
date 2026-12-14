@@ -148,6 +148,12 @@ body {
   font-size: 16px;
 }
 
+.progress-value img.horse-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+}
+
 /* ========== 规则说明 ========== */
 .rules {
   background: var(--card-bg);
@@ -249,14 +255,19 @@ body {
   z-index: 1;
 }
 
-/* 翻开的小马：保留区域底色（便于看出哪些颜色已翻出），用橙框 + 🐴 标记 */
+/* 翻开的肉包：保留区域底色（便于看出哪些颜色已翻出），用橙框 + 肉包图标记 */
 .cell.revealed {
   box-shadow: inset 0 0 0 2px var(--primary), 0 2px 6px rgba(255, 122, 69, 0.25);
 }
 
 .cell.revealed::before {
-  content: "🐴";
-  font-size: 1.6em;
+  content: "";
+  width: 82%;
+  height: 82%;
+  background-image: url("roubao-piece-animated.webp");
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
   z-index: 1;
 }
 
@@ -273,20 +284,20 @@ body {
   z-index: 1;
 }
 
-/* 答案展示模式：所有小马显现 */
+/* 答案展示模式：所有肉包显现 */
 .cell.answer {
   outline: 2px dashed var(--primary);
   outline-offset: -3px;
 }
 
 .cell.answer::after {
-  content: "🐴";
-  font-size: 1.6em;
+  content: "";
   position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  inset: 9%;
+  background-image: url("roubao-piece-animated.webp");
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
   z-index: 2;
   animation: fadeIn 0.3s ease;
 }
@@ -732,4 +743,18 @@ body.patterns-off .cell {
 @keyframes tut-btn-pulse {
   0% { box-shadow: 0 0 0 0 rgba(74, 125, 219, 0.55); }
   100% { box-shadow: 0 0 0 14px rgba(74, 125, 219, 0); }
+}
+
+/* ========== 减少动态：跟随系统设置 ========== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  /* 动图棋子换成静止图 */
+  .cell.revealed::before,
+  .cell.answer::after {
+    background-image: url('roubao-piece.png');
+  }
 }

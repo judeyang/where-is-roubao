@@ -11,3 +11,5 @@ dist/
 .codex/
 .agents/
 .workbuddy/
+# WorkBuddy 应用发布标记（内部 artifact，含本机绝对路径，不入库）
+*.genie

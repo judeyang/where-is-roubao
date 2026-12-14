@@ -33,7 +33,7 @@
     const groups = step.groups.map(g => groupName(g, puzzle)).join('、');
     const targets = (step.targetGroups || []).map(g => groupName(g, puzzle)).join('、');
     switch (step.ruleId) {
-      case 'single': return `${groups}的其他位置（${cellsName(step.premises.filter(p => p.kind === 'exclude').map(p => p.cell), puzzle.size) || '无'}）均已排除，只剩${cellName(step.conclusion.place[0], puzzle.size)}，所以这里必须有马。`;
+      case 'single': return `${groups}的其他位置（${cellsName(step.premises.filter(p => p.kind === 'exclude').map(p => p.cell), puzzle.size) || '无'}）均已排除，只剩${cellName(step.conclusion.place[0], puzzle.size)}，所以这里必须有肉包。`;
       case 'placed-exclusion': {
         const source = step.sourceCells[0], reasons = new Map();
         for (const i of step.conclusion.exclude) {
@@ -41,12 +41,12 @@
           if (!reasons.has(reason)) reasons.set(reason, []);
           reasons.get(reason).push(i);
         }
-        return `${cellName(source, puzzle.size)}有马，因此排除：${[...reasons].map(([reason, cells]) => `${cellsName(cells, puzzle.size)}（与这匹马${reason}）`).join('；')}。`;
+        return `${cellName(source, puzzle.size)}有肉包，因此排除：${[...reasons].map(([reason, cells]) => `${cellsName(cells, puzzle.size)}（与这只肉包${reason}）`).join('；')}。`;
       }
       case 'region-line-lock':
-      case 'region-subset-lock': return `${groups}的全部候选（${cellsName(step.sourceCells, puzzle.size)}）仅位于${targets}。${step.groups.length} 个区域各需要一匹马，恰好占满这些行或列，因此排除其中其他区域的位置：${cellsName(step.conclusion.exclude, puzzle.size)}。`;
+      case 'region-subset-lock': return `${groups}的全部候选（${cellsName(step.sourceCells, puzzle.size)}）仅位于${targets}。${step.groups.length} 个区域各需要一只肉包，恰好占满这些行或列，因此排除其中其他区域的位置：${cellsName(step.conclusion.exclude, puzzle.size)}。`;
       case 'line-region-lock':
-      case 'line-subset-lock': return `${groups}的全部候选（${cellsName(step.sourceCells, puzzle.size)}）仅属于${targets}。这些行或列各需要一匹马，恰好占满这些区域，因此排除区域中位于所选行或列之外的位置：${cellsName(step.conclusion.exclude, puzzle.size)}。`;
+      case 'line-subset-lock': return `${groups}的全部候选（${cellsName(step.sourceCells, puzzle.size)}）仅属于${targets}。这些行或列各需要一只肉包，恰好占满这些区域，因此排除区域中位于所选行或列之外的位置：${cellsName(step.conclusion.exclude, puzzle.size)}。`;
       case 'common-conflict': {
         const cases = step.conclusion.exclude.map(target => {
           const reasons = new Map();
@@ -57,12 +57,12 @@
           }
           return `${cellName(target, puzzle.size)}：${[...reasons].map(([reason, cells]) => `候选 ${cellsName(cells, puzzle.size)} 与它${reason}`).join('；')}`;
         });
-        return `${groups}必须有一匹马，目前候选为 ${cellsName(step.sourceCells, puzzle.size)}。无论选哪一个，以下位置都不能放马：\n${cases.join('\n')}。`;
+        return `${groups}必须有一只肉包，目前候选为 ${cellsName(step.sourceCells, puzzle.size)}。无论选哪一个，以下位置都不能放肉包：\n${cases.join('\n')}。`;
       }
       case 'bounded-contradiction': {
         const c = step.contradiction.conflict;
         const reason = c.kind === 'empty-group' ? `${groupName(c.group, puzzle)}没有任何候选` : `已确定的位置发生冲突（${c.cells.map(i => cellName(i, puzzle.size)).join('、')}）`;
-        return `假设${cellName(step.contradiction.assumedCell, puzzle.size)}有马。\n${step.contradiction.steps.map((s, i) => `第 ${i + 1} 步：${explain(s, puzzle)}`).join('\n')}\n这样会导致${reason}。因此假设不成立，该格可以排除。`;
+        return `假设${cellName(step.contradiction.assumedCell, puzzle.size)}有肉包。\n${step.contradiction.steps.map((s, i) => `第 ${i + 1} 步：${explain(s, puzzle)}`).join('\n')}\n这样会导致${reason}。因此假设不成立，该格可以排除。`;
       }
       default: return '当前规则没有可展示的解释。';
     }
@@ -89,8 +89,8 @@
       const out = [...new Set(step.premises.map(p => {
         if (scope.has(p.by)) return scope.get(p.by);
         if (/^assumption:\d+$/.test(p.by || '')) return '本次假设';
-        if (/^input:place:\d+$/.test(p.by || '')) return `${cellName(p.cell, puzzle.size)}已翻开有马`;
-        if (/^input:exclude:\d+$/.test(p.by || '')) return `${cellName(p.cell, puzzle.size)}已判定无马`;
+        if (/^input:place:\d+$/.test(p.by || '')) return `${cellName(p.cell, puzzle.size)}已翻开有肉包`;
+        if (/^input:exclude:\d+$/.test(p.by || '')) return `${cellName(p.cell, puzzle.size)}已判定无肉包`;
         throw new Error('缺失步骤来源');
       }))];
       return out.length ? `\n依据：${out.join('、')}。` : '';
@@ -98,7 +98,7 @@
     const renderProof = (proof, prefix) => {
       if (!proof.contradiction) return `${explain(proof, puzzle)}${refs(proof)}`;
       const scope = new Map(labels), { assumedCell, steps, conflict } = proof.contradiction;
-      const paragraphs = [`假设${cellName(assumedCell, puzzle.size)}有马。下面只是假设中的推理，不会在真实棋盘放马。`];
+      const paragraphs = [`假设${cellName(assumedCell, puzzle.size)}有肉包。下面只是假设中的推理，不会在真实棋盘放肉包。`];
       steps.forEach((s, i) => {
         const name = `${prefix}第 ${i + 1} 步`;
         paragraphs.push(`${name}：${explain(s, puzzle)}${refs(s, scope)}`);
@@ -107,19 +107,19 @@
       if (conflict.kind === 'empty-group') {
         const reasons = new Map();
         for (const p of proof.premises) if (p.kind === 'exclude') {
-          reasons.set(p.cell, scope.get(p.by) || (/^input:exclude:/.test(p.by || '') ? '已判定无马的记录' : undefined));
+          reasons.set(p.cell, scope.get(p.by) || (/^input:exclude:/.test(p.by || '') ? '已判定无肉包的记录' : undefined));
         }
         for (const s of steps) for (const cell of s.conclusion.exclude) reasons.set(cell, scope.get(s.id));
         const entries = conflict.cells.map(cell => {
           if (!reasons.get(cell)) throw new Error('矛盾位置缺少排除原因');
           return `${cellName(cell, puzzle.size)}：已由${reasons.get(cell)}排除。`;
         });
-        paragraphs.push(`为什么${groupName(conflict.group, puzzle)}没有候选？\n${entries.join('\n')}\n${groupName(conflict.group, puzzle)}必须有一匹马，但现在每个位置都被排除，产生矛盾。`);
+        paragraphs.push(`为什么${groupName(conflict.group, puzzle)}没有候选？\n${entries.join('\n')}\n${groupName(conflict.group, puzzle)}必须有一只肉包，但现在每个位置都被排除，产生矛盾。`);
       } else {
-        const reason = conflict.kind === 'excluded-placement' ? '同时被要求有马和无马' : `同时有马，但二者${conflictReason(conflict.cells[0], conflict.cells[1], puzzle)}`;
+        const reason = conflict.kind === 'excluded-placement' ? '同时被要求有肉包和无肉包' : `同时有肉包，但二者${conflictReason(conflict.cells[0], conflict.cells[1], puzzle)}`;
         paragraphs.push(`产生矛盾：${conflict.cells.map(i => cellName(i, puzzle.size)).join('与')}${reason}。`);
       }
-      paragraphs.push(`结论：撤销假设，${cellName(assumedCell, puzzle.size)}不能放马，可以标记 ✕。假设中的其他放马和排除不应用到真实棋盘。`);
+      paragraphs.push(`结论：撤销假设，${cellName(assumedCell, puzzle.size)}不能放肉包，可以标记 ✕。假设中的其他放肉包和排除不应用到真实棋盘。`);
       return paragraphs.join('\n\n');
     };
     const sections = [];
@@ -135,7 +135,7 @@
     fullExplanation(result, puzzle);
     const proof = result.proof, n = puzzle.size;
     const brief = step => step.ruleId === 'single'
-      ? `${step.groups.map(g => groupName(g, puzzle)).join('、')}只剩${cellName(step.conclusion.place[0], n)}，必须放马。`
+      ? `${step.groups.map(g => groupName(g, puzzle)).join('、')}只剩${cellName(step.conclusion.place[0], n)}，必须放肉包。`
       : explain(step, puzzle);
     if (!proof.contradiction) return brief(proof);
     const { assumedCell, steps, conflict } = proof.contradiction;
@@ -152,7 +152,7 @@
       return `${groupName(g,puzzle)}只剩${remaining}`;
     });
     const lines = summary.length ? [`已证明的排除后：${summary.join('；')}。`] : [];
-    lines.push(`假设${cellName(assumedCell,n)}有马：`);
+    lines.push(`假设${cellName(assumedCell,n)}有肉包：`);
     let number = 0;
     steps.forEach((step,index) => {
       // Keep exclusions used by a later step or the final contradiction only.
@@ -166,12 +166,12 @@
       lines.push(`${++number}. ${brief(needed)}`);
     });
     if (conflict.kind === 'empty-group') {
-      lines.push(`${groupName(conflict.group,puzzle)}的候选全部被排除，与每${conflict.group.kind === 'row' ? '行' : conflict.group.kind === 'column' ? '列' : '个颜色区域'}必须有一匹马矛盾。`);
+      lines.push(`${groupName(conflict.group,puzzle)}的候选全部被排除，与每${conflict.group.kind === 'row' ? '行' : conflict.group.kind === 'column' ? '列' : '个颜色区域'}必须有一只肉包矛盾。`);
     } else {
-      const reason = conflict.kind === 'excluded-placement' ? '同时被要求有马和无马' : `同时有马，但二者${conflictReason(conflict.cells[0],conflict.cells[1],puzzle)}`;
+      const reason = conflict.kind === 'excluded-placement' ? '同时被要求有肉包和无肉包' : `同时有肉包，但二者${conflictReason(conflict.cells[0],conflict.cells[1],puzzle)}`;
       lines.push(`矛盾：${conflict.cells.map(i => cellName(i,n)).join('与')}${reason}。`);
     }
-    lines.push(`所以${cellName(assumedCell,n)}不能放马。以上只是假设，不改变棋盘。`);
+    lines.push(`所以${cellName(assumedCell,n)}不能放肉包。以上只是假设，不改变棋盘。`);
     return lines.join('\n\n');
   }
   function toLegacyHint(result, puzzle) {
@@ -187,7 +187,7 @@
     const messages = { unknown: '本次分析达到预算上限，并不代表无解。请保留本题信息后反馈。',
       stalled: '当前支持的推理规则没有找到可解释的新结论，请保留本题信息后反馈。',
       contradiction: '已确认的棋盘事实存在矛盾，请重载本题后检查。',
-      solved: '全部小马已经找到。', invalid: '棋盘数据不完整，无法生成可靠提示。' };
+      solved: '全部肉包已经找到。', invalid: '棋盘数据不完整，无法生成可靠提示。' };
     return { type: 'none', idxs: [], message: messages[result.type] || '暂无可展示的提示。' };
   }
   return { COLORS, groupName, cellName, explain, fullExplanation, conciseExplanation, toLegacyHint };

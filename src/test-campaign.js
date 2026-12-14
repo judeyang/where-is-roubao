@@ -7,5 +7,5 @@
   const paired=testing==='four-pair';
   root.GameCampaign=paired?root.FourRegionPairCampaign:root.FourRegionTestCampaign;
   root.ProgressStore=root.ProgressStore.create(paired?'pony-run-four-pair-test-v12':'pony-run-four-test-v12');
-  document.title=paired?'小马快跑 · 四区域挑战与回落试玩':'小马快跑 · 四区域独立试玩';
+  document.title=paired?'肉包在哪里 · 四区域挑战与回落试玩':'肉包在哪里 · 四区域独立试玩';
 })(window);
